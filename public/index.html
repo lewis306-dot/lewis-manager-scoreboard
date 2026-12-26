@@ -188,3 +188,192 @@ main{min-height:0;display:grid;grid-template-columns:1fr 400px;gap:24px;padding:
 .banks li>.num:first-child{color:var(--dim)}
 .banks small{font-size:18px;margin-left:5px}
 </style>
+<div class="page fin" id="finance" hidden>
+<section class="boxes five" id="fboxes" aria-label="Finance totals by store"></section>
+<main>
+  <section class="board">
+    <div class="thead" id="fthead"></div>
+    <div class="rows" id="frows"></div>
+    <div class="pager"><span id="fpageLabel"></span><span><i class="ar up"></i>Better <i class="ar dn"></i>Worse than previous day</span><button class="lock" type="button">Lock</button></div>
+  </section>
+  <aside class="side" id="fside"></aside>
+</main>
+</div>
+
+<style>
+.ticker{display:grid;grid-template-columns:auto minmax(0,1fr);background:#050e1a;border-top:3px solid var(--red)}
+.ticker .lab{display:flex;align-items:center;padding:0 28px 0 48px;background:var(--red);font:700 32px/1 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap;z-index:1}
+.win{overflow:hidden;display:flex;align-items:center}
+.track{display:flex;flex:none;width:max-content;will-change:transform;animation:slide 60s linear infinite}
+.grp{display:flex;flex:none}
+.day{flex:none;display:flex;align-items:baseline;gap:12px;padding:0 34px;border-right:2px solid var(--line);font-family:"Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap;line-height:1.1}
+.day span{font-size:30px;font-weight:500;color:var(--dim)}
+.day b{font-size:42px;font-weight:700}
+.day.best b{color:var(--gold)}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.win{overflow-x:auto}}
+</style>
+<footer class="ticker"><div class="lab">Daily units sold</div><div class="win"><div class="track" id="track"></div></div></footer>
+
+<style>
+/* Phones, tablets and narrow windows: a scrolling layout. The TV layout above is untouched. */
+html.fluid,html.fluid body{height:auto;overflow:visible;background:var(--bg)}
+html.fluid body{overflow-x:clip;-webkit-text-size-adjust:100%}
+.fluid #stage{position:static;width:auto;height:auto;min-height:100vh;transform:none!important;display:flex;flex-direction:column;overflow:visible;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.fluid .page{display:flex;flex-direction:column;flex:1}
+.fluid header{grid-template-columns:auto minmax(0,1fr) auto;gap:16px;padding:calc(12px + env(safe-area-inset-top)) 20px 8px}
+.fluid h1{font-size:32px;text-align:left}
+.fluid .tabs{justify-content:flex-start;margin:0 0 0 -10px;gap:4px}.fluid .tabs button{min-height:44px;font-size:15px;padding:0 10px}
+.fluid .brand svg{height:48px}.fluid .brand div{display:none}
+.fluid .when .num{font-size:28px}.fluid .when div{font-size:13px}
+.fluid .boxes{gap:10px;padding:10px 20px 0}
+.fluid .box{padding:7px 14px;border-left-width:6px;gap:5px 8px;grid-template-columns:1.2fr repeat(3,1fr)}
+.fluid .box h2{font-size:20px}
+.fluid .kv .num{font-size:26px}.fluid .kv.all .num{font-size:34px}.fluid .kv div:last-child{font-size:13px}.fluid .kv.s{padding-left:7px}
+.fluid main{display:flex;flex-direction:column;gap:14px;padding:14px 20px 18px;flex:1}
+.fluid .side{order:-1;grid-template-columns:repeat(4,1fr);grid-template-rows:none;gap:12px}
+.fluid .side h2{display:none}
+.fluid .ld{padding:10px 12px}
+.fluid .ld .cat{font-size:14px}.fluid .ld .big{font-size:34px}.fluid .ld .big small{font-size:17px;margin-left:5px}.fluid .ld .who{font-size:15px}.fluid .ld .who span:first-child{white-space:normal}.fluid .ld .st{flex:none}
+.fluid .st{font-size:16px;border-width:1px;padding:2px 5px}
+.fluid .board{padding:6px 14px 12px}
+.fluid .thead,.fluid .row{grid-template-columns:32px minmax(0,1.9fr) 50px minmax(0,.7fr) repeat(3,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1.2fr) minmax(0,.8fr);gap:7px}
+.fluid .thead{font-size:13px}
+.fluid .rows{display:block}
+.fluid .row{font-size:16px;padding:9px 0}
+.fluid .rk{font-size:22px;line-height:32px}
+.fluid .units{grid-template-columns:1fr}.fluid .units u{display:none}.fluid .units .num{font-size:23px;text-align:center}
+.fluid .row .r{font-size:21px}.fluid .row .r small{font-size:13px;margin-left:3px}.fluid .row .tr small{display:block;margin:2px 0 0}
+.fluid .nm{white-space:normal;line-height:1.2}
+.fluid .pager{flex-direction:column;gap:4px;font-size:13px}
+.fluid .five{grid-template-columns:1.16fr 1.16fr 1fr 1fr 1fr 1fr}.fluid .five .box{grid-column:span 3}.fluid .five .stack{grid-column:span 2}
+.fluid .five .box{padding:6px 10px 6px 12px}.fluid .five .box h2{font-size:19px}.fluid .five .kv .num{font-size:24px}.fluid .five .kv.all .num{font-size:30px}.fluid .five .kv div:last-child{font-size:13px}
+.fluid .five .stack{grid-template-columns:auto minmax(0,1fr);gap:9px}
+.fluid .stack .lft .num{font-size:30px}.fluid .stack .lft div{font-size:13px}
+.fluid .stack th,.fluid .stack td{font-size:21px;line-height:24px;padding-left:6px}.fluid .stack thead th{font-size:13px;line-height:17px}.fluid .stack tbody th{font-size:18px}
+.fluid .fin .thead,.fluid .fin .row{grid-template-columns:32px minmax(0,1.7fr) 50px repeat(3,minmax(0,1.1fr)) minmax(0,.6fr) minmax(0,.95fr) minmax(0,1.15fr) minmax(0,1.1fr)}
+.fluid .row .t .ar{border-left-width:5px;border-right-width:5px;margin-left:4px}.fluid .row .t .up{border-bottom-width:9px}.fluid .row .t .dn{border-top-width:9px}.fluid .row .t .eq{width:9px;height:3px;border:0}
+.fluid .fin .ld .big{font-size:34px}
+.fluid .banks li{font-size:15px;line-height:24px;grid-template-columns:14px minmax(0,1fr) auto;gap:5px}.fluid .banks .num{font-size:20px}.fluid .banks small{font-size:13px}
+.fluid .ticker{position:sticky;bottom:0;height:calc(54px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);z-index:2}
+.fluid .ticker .lab{font-size:19px;padding:0 14px}
+.fluid .day{padding:0 18px;gap:8px}.fluid .day span{font-size:19px}.fluid .day b{font-size:26px}
+@media (max-height:480px){.fluid .ticker{position:static}}
+/* Mid widths: Total deals, PPC and penetration on one line, New and Used on the next */
+@media (min-width:700px) and (max-width:949px){
+.fluid .five{grid-template-columns:repeat(14,minmax(0,1fr))}
+.fluid .five .box{grid-column:span 4;gap:5px 4px}.fluid .five .stack:first-child{grid-column:span 6;gap:9px}
+.fluid .five .stack{grid-column:span 7;order:1;gap:16px}.fluid .five .stack:first-child{order:0}
+.fluid .five .kv .num{font-size:21px}.fluid .five .kv.all .num{font-size:28px}.fluid .five .kv.s{padding-left:8px}
+.fluid .five .box:not(.stack){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px}
+.fluid .five .box:not(.stack) h2{grid-column:1/3;align-self:center;font-size:18px}
+.fluid .five .kv.all{grid-column:3;text-align:right}.fluid .five .kv.all div:last-child{display:none}
+.fluid .five .kv.all+.s{border-left:0;padding-left:0}
+.fluid .fin .thead,.fluid .fin .row{gap:5px}
+}
+@media (max-width:699px){
+.fluid header{grid-template-columns:auto minmax(0,1fr);padding:calc(12px + env(safe-area-inset-top)) 14px 8px}.fluid h1{font-size:27px}
+.fluid .tabs button{font-size:13px;padding:0 8px;white-space:nowrap}.fluid .when .num{white-space:nowrap}.fluid .when{grid-column:1/-1;justify-content:space-between;display:flex;gap:12px;align-items:baseline}
+.fluid .boxes{grid-template-columns:1fr;gap:8px;padding:10px 14px 0}.fluid main{padding:12px 14px 16px}
+.fluid .kv.s{padding-left:12px}
+.fluid .side{grid-template-columns:1fr 1fr;gap:10px}
+.fluid .thead{display:none}
+.fluid .row{grid-template-columns:34px repeat(4,minmax(0,1fr));gap:8px 4px;padding:12px 0}
+.fluid .rk{grid-row:1/span 3;align-self:start}
+.fluid .nm{grid-column:2/span 3;font-size:18px}
+.fluid .units .num,.fluid .row .r{font-size:21px;line-height:1.25}.fluid .row .r small,.fluid .row .tr small{display:inline;margin-left:3px}
+.fluid .units{gap:0}
+.fluid .units::before,.fluid .row .r::before{content:attr(data-l);display:block;font:600 13px/1.3 Inter,sans-serif;color:var(--dim);text-align:center}
+.fluid .row .tr{grid-column:span 2}
+.fluid .five{grid-template-columns:1fr}.fluid .five .box,.fluid .five .stack{grid-column:auto}.fluid .five .stack{gap:18px}
+.fluid .fin .row{grid-template-columns:34px repeat(4,minmax(0,1fr))}
+.fluid .row .t::before{grid-column:1/-1}
+}
+</style>
+</div>
+
+<script>
+{
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+const API_URL = "/.netlify/functions/feed"; // live snapshot, served only after unlock
+const REFRESH_MIN = 5;        // how often live data reloads
+const ROTATE_SECONDS = 30;    // seconds on each page
+const FINANCE_RANK = "back";  // ranks the finance page: back (total back gross), pvr, ppc, units or pen
+const PAGE_SIZE = 12;         // managers per screen; more than this splits that page in two
+const BACK_GROSS = "avg";     // "avg" = back gross per unit, "total" = month-to-date dollars
+const TICKER_SPEED = 90;      // pixels per second
+
+// Access code: checked by the server (/.netlify/functions/unlock). The right code earns a view token that
+// this device keeps; the code itself is never stored here. Changing the code in Netlify signs every device out.
+const CODE_LENGTH = 5;
+const MAX_TRIES = 5, WAIT_SECONDS = 30;
+
+const STORES = ["LFS","CDJR","SFS"];
+
+/* ============================================================
+   DATA: ALL SAMPLE. Made-up numbers, for layout only. Manager names and stores are real, but every number beside them is made up. Banks are placeholders.
+   Credit rule: the manager named on the deal when it is sold gets everything on that deal (unit, front, back, age, trade, desked).
+   Desked deals that have not sold count for the manager who desked them. Each deal counts once in desked.
+   Finance: aftermarket = windshield + key + ceramic. prev = month-to-date averages at the end of the previous business day; drives the arrows.
+   front and back are total dollars for the month; averages are worked out below.
+   trade: total over (+) or under (-) allowance in dollars.
+   stores: optional {LFS:{new,used},...}. Without it, store units are added up from the managers.
+   null shows as a dash.
+   ============================================================ */
+const M=(name,store,nw,used,front,back,age,trade,trades,desked)=>({name,store,new:nw,used,front,back,age,trade,trades,desked});
+// backNew, backUsed: back gross dollars on new and on used deals. financed: deals with a lender. products: every F&I product sold. prev: [ppc, pvr, finance %]
+// pvr = back gross per deal. ppc = products per deal, cash deals included
+const F=(name,store,nw,used,financed,products,backNew,backUsed,maint,windshield,key,ceramic,prev)=>({name,store,new:nw,used,financed,products,backNew,backUsed,maint,windshield,key,ceramic,prev});
+const SNAPSHOT = {
+  sample:true,
+  period:"December 1–26, 2026",
+  managers:[
+    M("Mason Anders","LFS",18,13,57350,52080,48,-3150,15,68),
+    M("Taylor Lewis","LFS",15,12,44550,42930,53,4200,18,62),
+    M("Paul Robertson","LFS",10,14,49920,34800,41,-1875,13,54),
+    M("Kevin Easter","LFS",9,8,27030,27540,62,2640,8,41),
+    M("Chet Pitts","LFS",7,8,25950,23680,47,-720,6,36),
+    M("Cody Smith","CDJR",14,15,49010,50750,57,6325,16,74),
+    M("Noel Sosa","CDJR",12,13,43000,39750,51,3090,15,55),
+    M("John Ford","CDJR",12,12,43920,36480,66,-940,12,52),
+    M("John Qualls","CDJR",10,13,37490,37220,44,1510,8,43),
+    M("Brandon Moss","SFS",16,14,50400,50100,39,-2480,14,61),
+    M("Payton Thomas","SFS",14,13,51570,41000,46,1275,11,49)
+  ],
+  finance:[
+    F("Freddie Scott","LFS",32,30,49,134,49930,52990,23,15,12,8,[2.12,1641,80]),
+    F("Gus","LFS",27,25,38,94,38120,39990,17,10,10,5,[1.84,1502,72]),
+    F("Justin Davis","CDJR",18,20,31,81,29440,36680,13,10,7,5,[2.09,1712,81]),
+    F("Steve Aldama","CDJR",16,18,23,62,23370,29470,11,7,4,4,[1.85,1540,66]),
+    F("Shane","CDJR",14,15,21,54,20530,24710,8,5,6,2,[1.83,1574,72]),
+    F("Scott Hamilton","SFS",30,27,44,126,45070,46030,18,13,11,8,[2.21,1611,76])
+  ],
+  chargebacks:{LFS:6840,CDJR:5275,SFS:2310},          // finance chargeback dollars, month to date
+  banks:[["Bank 1",52],["Bank 2",41],["Bank 3",33]],   // [name, deals funded], any order
+  daily:[["2026-12-01",9],["2026-12-02",11],["2026-12-03",10],["2026-12-04",15],["2026-12-05",22],
+    ["2026-12-07",10],["2026-12-08",8],["2026-12-09",9],["2026-12-10",11],["2026-12-11",14],["2026-12-12",21],
+    ["2026-12-14",9],["2026-12-15",10],["2026-12-16",8],["2026-12-17",12],["2026-12-18",16],["2026-12-19",24],
+    ["2026-12-21",13],["2026-12-22",12],["2026-12-23",11],["2026-12-26",17]]
+};
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DASH='<span class="na">—</span>';
+const show=(n,f)=>n==null||!isFinite(n)?DASH:esc(f(+n));
+const int=n=>Math.round(n).toLocaleString("en-US");
+const money=n=>(n<0?"-$":"$")+int(Math.abs(n));
+const kMoney=n=>Math.abs(n)>=1000?(n<0?"-$":"$")+(Math.abs(n)/1000).toFixed(1)+"K":money(n);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const day=iso=>{const p=String(iso).split("-");return MON[p[1]-1]+" "+(+p[2])};
+const chip=s=>`<span class="st"${STORES.includes(s)?` style="--s:var(--${s})"`:""}>${esc(s||"—")}</span>`;
+const pct=n=>Math.round(n)+"%", two=n=>n.toFixed(2);
+/* higher is better on every arrow here. dp: decimals shown, so a hidden change never draws an arrow */
+const arrow=(now,prev,dp=0)=>{
+  if(now==null||prev==null||!isFinite(now)||!isFinite(prev))return "";
+  const k=10**dp,d=Math.round(now*k)-Math.round(prev*k),c=d>0?"up":d<0?"dn":"eq";
+  return `<i class="ar ${c}" role="img" aria-label="${{up:"Better than previous day",dn:"Worse than previous day",eq:"No change from previous day"}[c]}"></i>`;
+};
+const sum=(a,f)=>a.reduce((n,x)=>n+(+f(x)||0),0);
