@@ -437,7 +437,8 @@ function render(){
     STORES.map(s=>`<div class="kv s" style="--s:var(--${s})"><div class="num">${show(f(at(s)),fmt)}</div><div>${s}</div></div>`).join("")+"</div>";
   /* Stores stacked, with units and a dollar column to the right: back gross PVR, or chargebacks on Total deals */
   const cb=data.chargebacks||{},cbAll=STORES.every(s=>cb[s]==null)?null:sum(STORES,s=>cb[s]);
-  const stack=(c,t,u,b)=>{const n=s=>sum(at(s),m=>m[u]),p=s=>b?show(div(sum(at(s),m=>m[b]),n(s)),money):show(s?cb[s]:cbAll,money),k=b?"":' class="cb"';
+  const stF=s=>data.stores&&data.stores[s];
+  const stack=(c,t,u,b)=>{const n=s=>stF(s)?(u==="units"?(+stF(s).new||0)+(+stF(s).used||0):+stF(s)[u]||0):(s?sum(at(s),m=>m[u]):STORES.reduce((a,x)=>a+n(x),0)),bk=s=>stF(s)?(+stF(s)[b]||0):sum(at(s),m=>m[b]),p=s=>b?show(div(s?bk(s):STORES.reduce((a,x)=>a+bk(x),0),n(s)),money):show(s?cb[s]:cbAll,money),k=b?"":' class="cb"';
     return `<div class="box stack" style="--c:${c}"><div class="lft"><h2>${t}</h2><div class="num">${int(n())}</div><div>All stores</div><div><b${k}>${p()}</b> ${b?"PVR":"CB"}</div></div>
       <table><thead><tr><th><span class="sr">Store</span></th><th>Units</th><th>${b?"Back PVR":"Chargebacks"}</th></tr></thead><tbody>${STORES.map(s=>`<tr style="--s:var(--${s})"><th scope="row">${s}</th><td>${int(n(s))}</td><td${k}>${p(s)}</td></tr>`).join("")}</tbody></table></div>`};
   $("fboxes").innerHTML=stack("var(--bar)","Total deals","units")+stack("#93a8c6","New","new","backNew")+stack("var(--red)","Used","used","backUsed")+
