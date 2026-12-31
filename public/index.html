@@ -102,6 +102,7 @@ h1{margin:0;text-align:center;font-size:60px;font-weight:700;line-height:1}
 .kv{align-self:end}
 .kv.s{border-left:2px solid var(--line);padding-left:16px}
 .kv.s div:last-child{color:var(--s)}
+#boxes .stack{grid-template-columns:auto minmax(0,1fr);gap:14px;padding-top:4px;padding-bottom:4px}
 </style>
 <div class="page" id="sales">
 <section class="boxes" id="boxes" aria-label="Units sold by store"></section>
@@ -411,7 +412,13 @@ function render(){
   const st=STORES.map(s=>[s,by(s)]);
   const box=(c,t,f)=>`<div class="box" style="--c:${c}"><h2>${t}</h2><div class="kv all"><div class="num">${int(sum(st,x=>f(x[1])))}</div><div>All stores</div></div>`+
     st.map(([s,x])=>`<div class="kv s" style="--s:var(--${s})"><div class="num">${int(f(x))}</div><div>${s}</div></div>`).join("")+"</div>";
-  $("boxes").innerHTML=box("var(--bar)","Units sold, total",x=>(+x.new||0)+(+x.used||0))+box("#93a8c6","New",x=>+x.new||0)+box("var(--red)","Used",x=>+x.used||0);
+  /* New / Used tiles mirror the Finance page stacks: units plus Avg Front PVR per store and all stores (Shelby, Dec 31, 2026).
+     Front PVR = front gross / units for that store and stock type, from the payload stores block (all filtered deals, before people exclusions). */
+  const fdiv=(a,b)=>b?a/b:null;
+  const sstack=(c,t,u,b)=>{const n=s=>s?+by(s)[u]||0:sum(STORES,x=>+by(x)[u]||0),fg=s=>s?(by(s)[b]==null?null:+by(s)[b]):(STORES.every(x=>by(x)[b]!=null)?sum(STORES,x=>+by(x)[b]||0):null),p=s=>show(fdiv(fg(s),n(s)),money);
+    return `<div class="box stack" style="--c:${c}"><div class="lft"><h2>${t}</h2><div class="num">${int(n())}</div><div>All stores</div><div><b>${p()}</b> PVR</div></div>
+      <table><thead><tr><th><span class="sr">Store</span></th><th>Units</th><th>Front PVR</th></tr></thead><tbody>${STORES.map(s=>`<tr style="--s:var(--${s})"><th scope="row">${s}</th><td>${int(n(s))}</td><td>${p(s)}</td></tr>`).join("")}</tbody></table></div>`};
+  $("boxes").innerHTML=box("var(--bar)","Units sold, total",x=>(+x.new||0)+(+x.used||0))+sstack("#93a8c6","New","new","frontNew")+sstack("var(--red)","Used","used","frontUsed");
 
   /* Table */
   const backL=BACK_GROSS==="avg"?"Back gross avg":"Back gross";
